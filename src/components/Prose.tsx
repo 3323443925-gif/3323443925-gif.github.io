@@ -1,5 +1,22 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
 import type { Block } from '../content';
+
+export interface HeadingItem {
+  id: string;
+  text: string;
+}
+
+export function extractHeadings(blocks: Block[]): HeadingItem[] {
+  const result: HeadingItem[] = [];
+  let idx = 0;
+  for (const block of blocks) {
+    if (block.type === 'h2') {
+      result.push({ id: `sec-${idx++}`, text: block.text });
+    }
+  }
+  return result;
+}
 
 // 轻量行内解析：支持 **加粗** 与 `行内代码`，不引入 markdown 库。
 function renderInline(text: string): ReactNode[] {
@@ -19,7 +36,10 @@ function renderInline(text: string): ReactNode[] {
       );
     } else {
       nodes.push(
-        <code key={key++} className="rounded-[6px] bg-mist px-1.5 py-0.5 font-mono text-[0.85em] text-ink">
+        <code
+          key={key++}
+          className="rounded-[6px] border border-line/80 bg-mist/90 px-1.5 py-0.5 font-mono text-[0.84em] text-ink"
+        >
           {token.slice(1, -1)}
         </code>,
       );
@@ -30,37 +50,85 @@ function renderInline(text: string): ReactNode[] {
   return nodes;
 }
 
-export default function Prose({ blocks }: { blocks: Block[] }) {
+function CodeBlock({ lang, text }: { lang: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // 忽略剪贴板权限拒绝
+    }
+  };
+
   return (
-    <div className="max-w-[600px]">
+    <div className="my-5 overflow-hidden rounded-[16px] border border-white/10 bg-[#141C2E] shadow-card">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 font-mono text-[11px] text-white/50">
+        <span className="uppercase tracking-[0.08em]">{lang || 'text'}</span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="复制代码"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          {copied ? (
+            <>
+              <Check size={12} className="text-positive" />
+              <span className="text-positive">已复制</span>
+            </>
+          ) : (
+            <>
+              <Copy size={12} />
+              <span>复制</span>
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="code-scroll m-0 overflow-x-auto p-5">
+        <code className="font-mono text-[13px] leading-[1.75] text-[#E8EAF0]">{text}</code>
+      </pre>
+    </div>
+  );
+}
+
+export default function Prose({ blocks }: { blocks: Block[] }) {
+  let headingIdx = 0;
+
+  return (
+    <div className="min-w-0 max-w-[660px]">
       {blocks.map((block, i) => {
         switch (block.type) {
-          case 'h2':
+          case 'h2': {
+            const id = `sec-${headingIdx++}`;
             return (
-              <h3
+              <h2
                 key={i}
-                className={`font-display text-[20px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink ${
-                  i === 0 ? 'mt-0' : 'mt-7'
-                } mb-3`}
+                id={id}
+                className={`font-display text-[21px] font-semibold leading-[1.3] tracking-[-0.018em] text-ink ${
+                  i === 0 ? 'mt-0' : 'mt-9'
+                } mb-3.5`}
               >
+                {block.text}
+              </h2>
+            );
+          }
+          case 'h3':
+            return (
+              <h3 key={i} className="mb-2.5 mt-6 font-display text-[17.5px] font-semibold text-ink">
                 {block.text}
               </h3>
             );
-          case 'h3':
-            return (
-              <h4 key={i} className="mt-6 mb-2 font-display text-[17px] font-semibold text-ink">
-                {block.text}
-              </h4>
-            );
           case 'p':
             return (
-              <p key={i} className="mb-4 text-[16px] leading-[1.7] text-ink-soft">
+              <p key={i} className="mb-4 text-[16px] leading-[1.8] text-ink-soft">
                 {renderInline(block.text)}
               </p>
             );
           case 'ul':
             return (
-              <ul key={i} className="mb-4 list-disc space-y-2 pl-5 text-[16px] leading-[1.7] text-ink-soft">
+              <ul key={i} className="mb-4 list-disc space-y-2.5 pl-5 text-[16px] leading-[1.78] text-ink-soft">
                 {block.items.map((item, j) => (
                   <li key={j}>{renderInline(item)}</li>
                 ))}
@@ -68,7 +136,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             );
           case 'ol':
             return (
-              <ol key={i} className="mb-4 list-decimal space-y-2 pl-5 text-[16px] leading-[1.7] text-ink-soft">
+              <ol key={i} className="mb-4 list-decimal space-y-2.5 pl-5 text-[16px] leading-[1.78] text-ink-soft">
                 {block.items.map((item, j) => (
                   <li key={j}>{renderInline(item)}</li>
                 ))}
@@ -76,47 +144,50 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             );
           case 'table':
             return (
-              <table key={i} className="mb-4 w-full border-collapse text-[13.5px]">
-                <thead>
-                  <tr>
-                    {block.headers.map((h, j) => (
-                      <th
-                        key={j}
-                        className="border-b border-line py-2 pr-4 text-left text-[12px] font-medium uppercase tracking-[0.04em] text-muted"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, j) => (
-                    <tr key={j}>
-                      {row.map((cell, k) => (
-                        <td key={k} className="border-b border-line py-2.5 pr-4 align-top text-ink-soft">
-                          {renderInline(cell)}
-                        </td>
+              <div key={i} className="my-5 overflow-x-auto rounded-[16px] border border-line bg-surface shadow-card">
+                <table className="w-full border-collapse text-[14px]">
+                  <thead>
+                    <tr className="bg-canvas/90">
+                      {block.headers.map((h, j) => (
+                        <th
+                          key={j}
+                          className="border-b border-line px-4 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.04em] text-muted"
+                        >
+                          {h}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, j) => (
+                      <tr key={j} className="last:[&>td]:border-b-0">
+                        {row.map((cell, k) => (
+                          <td
+                            key={k}
+                            className={`border-b border-line/70 px-4 py-3 align-top leading-relaxed ${
+                              k === 0 ? 'whitespace-nowrap font-semibold text-ink' : 'text-ink-soft'
+                            }`}
+                          >
+                            {renderInline(cell)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             );
           case 'quote':
             return (
-              <blockquote key={i} className="mb-4 border-l-2 border-iris pl-4 text-[16px] leading-[1.7] text-ink-soft">
+              <blockquote
+                key={i}
+                className="my-5 rounded-r-[12px] border-l-[3px] border-iris bg-iris-tint/35 px-4 py-3 text-[15.5px] leading-[1.75] text-ink-soft"
+              >
                 {renderInline(block.text)}
               </blockquote>
             );
           case 'code':
-            return (
-              <pre
-                key={i}
-                className="mb-4 overflow-x-auto rounded-[16px] border border-white/10 bg-[#151D30] p-5"
-              >
-                <code className="font-mono text-[13px] leading-[1.7] text-[#E8EAF0]">{block.text}</code>
-              </pre>
-            );
+            return <CodeBlock key={i} lang={block.lang} text={block.text} />;
         }
       })}
     </div>

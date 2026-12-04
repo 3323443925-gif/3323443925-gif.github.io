@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
-// 站点全部内容：字符串与数据点均来自旧站 src/lib/site.ts、src/lib/works.ts、
-// src/content/projects/*.md、src/content/blog/*.md 与 works/about 页面，原样迁移。
+// 站点全部内容：保留真实个人项目、剪辑作品与三篇原创工程文章，
+// 补充结构化元数据以支撑多代码页签、项目氛围主题与独立阅读页。
 // ---------------------------------------------------------------------------
 
 export const site = {
@@ -16,10 +16,10 @@ export const site = {
 };
 
 export const nav = [
-  { href: '#projects', label: '项目' },
-  { href: '#works', label: '作品' },
-  { href: '#writing', label: '文章' },
-  { href: '#about', label: '关于' },
+  { id: 'projects', href: '/#projects', label: '项目' },
+  { id: 'works', href: '/#works', label: '作品' },
+  { id: 'writing', href: '/#writing', label: '文章' },
+  { id: 'about', href: '/#about', label: '关于' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -27,26 +27,26 @@ export const nav = [
 // ---------------------------------------------------------------------------
 
 export const hero = {
-  eyebrow: { pill: 'NOW', text: 'QRveo 进行中', href: '#projects' },
+  eyebrow: { pill: 'NOW', text: 'QRveo 视频二维码进行中', href: '/projects/qrveo/' },
   h1: ['从 Java 后端，', '走向 AI 全栈。'],
   subline: site.intro,
-  ctaPrimary: { label: '查看项目', href: '#projects' },
-  ctaSecondary: { label: '看看剪辑作品', href: '#works' },
+  ctaPrimary: { label: '查看项目', href: '/#projects' },
+  ctaSecondary: { label: '看看剪辑作品', href: '/#works' },
   trust: ['软件技术', '后端方向', 'Java / Spring Boot / MySQL', 'AI 全栈学习中'],
 };
 
 export const heroPanels = {
   overview: {
     title: '项目总览',
-    chip: '4 个',
-    ring: { percent: 100, label: '4 / 4 独立展示页', sub: '点「了解」看完整过程' },
+    chip: '4 个项目',
+    ring: { percent: 100, label: '4 / 4 独立展示页', sub: '点击任意项目查看完整复盘' },
     rows: [
       {
         icon: 'check' as const,
         tone: 'positive' as const,
-        label: '校园企业招聘平台',
+        label: '智汇校招 · 校企招聘平台',
         meta: '2026',
-        chip: { label: '视频演示', tone: 'iris' as const },
+        chip: { label: '已上线', tone: 'iris' as const },
         href: '/projects/campus/',
       },
       {
@@ -76,15 +76,16 @@ export const heroPanels = {
     ],
   },
   stack: {
-    label: 'STACK',
+    label: 'CORE STACK',
     value: 'Java',
     chip: '后端主线',
-    items: ['Spring Boot', 'MyBatis', 'MySQL', 'Vue 3', 'Spring AI', 'Git'],
+    items: ['Spring Boot', 'MyBatis', 'MySQL', 'Vue 3', 'Spring AI'],
   },
   toast: {
-    title: '新文章已发布',
-    text: '从 Java 后端出发，我的 AI 全栈学习路线 · 2026.11.12',
-    link: { label: 'View', href: '#writing' },
+    title: '最新文章',
+    text: '从 Java 后端出发，我的 AI 全栈学习路线',
+    date: '2026.11.12',
+    link: { label: '阅读', href: '/writing/ai-fullstack-roadmap/' },
   },
 };
 
@@ -98,14 +99,34 @@ export const logoStrip = {
 };
 
 // ---------------------------------------------------------------------------
-// Metrics
+// Capabilities Strip（替代原 SaaS KPI 大数字墙，更真诚克制的个人坐标条）
 // ---------------------------------------------------------------------------
 
-export const metrics = [
-  { value: 4, label: '公开项目', note: '覆盖 Servlet 与 Spring Boot' },
-  { value: 10, label: '剪辑作品', note: '运营期间脚本与剪辑' },
-  { value: 3, label: '工程文章', note: '记录设计、取舍与踩坑' },
-  { value: 4, label: '角色权限', note: '校招平台一类角色一套菜单' },
+export const capabilities = [
+  {
+    num: '01',
+    eyebrow: '主攻方向',
+    title: 'Java 后端工程',
+    note: 'Spring Boot · MyBatis · MySQL · Servlet',
+  },
+  {
+    num: '02',
+    eyebrow: '演进目标',
+    title: 'AI 全栈应用',
+    note: 'Spring AI · DeepSeek · 结构化输出与回退',
+  },
+  {
+    num: '03',
+    eyebrow: '公开实践',
+    title: '4 个完整项目',
+    note: '覆盖手写 MVC、多角色系统与西语产品',
+  },
+  {
+    num: '04',
+    eyebrow: '内容表达',
+    title: '10 条短片 · 3 篇复盘',
+    note: '脚本剪辑节奏训练与工程取舍记录',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -113,6 +134,8 @@ export const metrics = [
 // ---------------------------------------------------------------------------
 
 export type ToneChip = { label: string; tone: 'positive' | 'caution' | 'iris' };
+
+export type ProjectAccent = 'apricot' | 'lilac' | 'glacier' | 'seafoam';
 
 export type ProjectPanel =
   | {
@@ -138,6 +161,7 @@ export type ProjectPanel =
 
 export interface ProjectTab {
   id: string;
+  shortTitle: string;
   title: string;
   summary: string;
   role: string;
@@ -147,8 +171,9 @@ export interface ProjectTab {
   updated: string;
   repoUrl?: string;
   demoUrl?: string;
-  video?: { src: string; poster?: string };
+  video?: { src: string; poster?: string; frame?: 'architecture' | 'browser' };
   chip: string;
+  accent: ProjectAccent;
   panel: ProjectPanel;
   body: Block[];
 }
@@ -166,6 +191,7 @@ export const featureTabs = {
 export const projects: ProjectTab[] = [
   {
     id: 'qrveo',
+    shortTitle: 'QRveo 二维码',
     title: 'QRveo 视频二维码平台',
     summary: '正在做的西语市场视频二维码平台：上传视频生成二维码，替换内容无需重印。',
     role: '开发 / 产品',
@@ -179,6 +205,7 @@ export const projects: ProjectTab[] = [
     updated: '2026-11-20',
     demoUrl: 'https://lwcqr.qrveo.com/',
     chip: '西语市场 · 视频二维码',
+    accent: 'apricot',
     panel: {
       kind: 'checklist',
       header: '当前进展',
@@ -261,33 +288,36 @@ export const projects: ProjectTab[] = [
   },
   {
     id: 'campus',
-    title: '校园企业招聘平台',
-    summary: '面向学生、HR、教师与管理员的一站式校园招聘平台，把 Java 后端与 AI 能力接进完整流程。',
+    shortTitle: '智汇校招',
+    title: '智汇校招 · 校企招聘平台',
+    summary: '已部署上线的高校校企就业服务平台：覆盖职位广场、名企风采、四类角色流程与 Spring AI 双引擎赋能。',
     role: '全栈开发',
     stack: ['Spring Boot', 'Vue 3', 'MyBatis', 'MySQL', 'Spring AI'],
     highlights: [
-      '四类角色 + JWT 后端鉴权，覆盖完整招聘流程',
-      'Spring AI 接入 DeepSeek：简历分析、筛选与 AI 面试',
-      '前后端分离 + OSS 文件存储，前端已部署演示',
+      '四类角色 + JWT 后端鉴权，覆盖门户展示与完整校招流程',
+      'Spring AI × DeepSeek：学生端 AI 模拟面试 + HR 端简历四维评估',
+      '前后端分离 + OSS 存储，已部署上线（zhihui.idnenz.cn）可直接访问',
     ],
     date: '2026-07-04',
-    updated: '2026-11-20',
+    updated: '2026-12-04',
+    demoUrl: 'https://zhihui.idnenz.cn/',
     repoUrl: 'https://github.com/3323443925-gif/Campus-Enterprise-Job-Platform',
     video: {
       src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/%E6%A0%A1%E4%BC%81%E6%8B%9B%E8%81%98%E5%B9%B3%E5%8F%B0.mp4',
-      poster: '/videos/campus-demo.jpg',
+      frame: 'architecture',
     },
-    chip: 'JWT 后端统一鉴权',
+    chip: '已上线 · JWT + Spring AI',
+    accent: 'lilac',
     panel: {
       kind: 'table',
       header: '四类角色',
-      headerChip: '4 类角色 · 一套流程',
+      headerChip: '已部署 · 4 类角色',
       columns: ['角色', '主要动作', '状态'],
       rows: [
-        { cells: ['学生', '维护简历、浏览岗位、投递、查看面试通知'], status: '已实现' },
-        { cells: ['HR', '企业认证、发布岗位、查看简历、发起面试'], status: '已实现' },
-        { cells: ['教师', '审核企业入驻与岗位、查看学生投递情况'], status: '已实现' },
-        { cells: ['管理员', '用户与专业管理、企业审核、就业数据统计'], status: '已实现' },
+        { cells: ['学生', '逛职位广场、维护简历、投递、AI 模拟面试'], status: '已上线' },
+        { cells: ['HR', '企业认证入驻、发布岗位、AI 简历评估、发起面试'], status: '已上线' },
+        { cells: ['教师', '审核企业入驻与岗位、跟进学生投递与就业情况'], status: '已上线' },
+        { cells: ['管理员', '用户与专业管理、企业审核、就业年报数据统计'], status: '已上线' },
       ],
     },
     body: [
@@ -298,17 +328,17 @@ export const projects: ProjectTab[] = [
       },
       {
         type: 'p',
-        text: '这个项目把这些环节放进同一套系统，覆盖从岗位发布、简历投递、面试安排到就业统计的完整流程。',
+        text: '「智汇校招 · 高校校企就业服务平台」把对外门户与内部流程放进同一套系统：前台提供职位广场、名企风采、AI 职涯赋能、宣讲与资讯、就业年报和企业入驻入口，后台打通从岗位发布、简历投递、面试安排到就业统计的完整链路。项目现已正式部署上线，可通过上方「线上站点」直接访问体验。',
       },
       { type: 'h2', text: '四类角色' },
       {
         type: 'table',
         headers: ['角色', '主要动作'],
         rows: [
-          ['学生', '维护简历、浏览岗位、投递、查看面试通知'],
-          ['HR', '企业认证、发布岗位、查看简历、发起面试'],
-          ['教师', '审核企业入驻与岗位、查看学生投递情况'],
-          ['管理员', '用户与专业管理、企业审核、就业数据统计'],
+          ['学生', '浏览职位广场、维护简历、投递跟踪、体验全真 AI 模拟面试'],
+          ['HR', '企业认证入驻、发布岗位、查看 AI 简历评估、发起面试'],
+          ['教师', '审核企业入驻与岗位、查看学生投递与就业进展'],
+          ['管理员', '用户与专业管理、企业审核、就业年报与数据可视化统计'],
         ],
       },
       {
@@ -324,6 +354,7 @@ export const projects: ProjectTab[] = [
           '认证：JWT Token + 请求拦截器',
           '文件：阿里云 OSS 存储简历与附件',
           'AI：Spring AI 接入 DeepSeek API',
+          '线上部署：HTTPS 前端站点 `zhihui.idnenz.cn` + 云端后端 API 服务',
         ],
       },
       {
@@ -331,25 +362,25 @@ export const projects: ProjectTab[] = [
         text: '工程采用 Maven 多模块拆分：`pojo` 放实体，`utils` 放通用工具，`end-project` 承载控制器、服务与数据访问。这样依赖版本和公共代码只维护一份。',
       },
       { type: 'h2', text: 'AI 能力落在哪里' },
-      { type: 'p', text: '我没有把大模型做成一个通用聊天框，而是限制在三个具体场景：' },
+      { type: 'p', text: '我没有把大模型做成一个通用聊天框，而是结合校招两端痛点，通过 Spring AI × DeepSeek 落地为双引擎助手：' },
       {
         type: 'ol',
         items: [
-          '**简历分析**：解析简历文本，输出结构化字段与改进建议。',
-          '**简历筛选**：根据岗位要求给出匹配度参考，帮助 HR 排序。',
-          '**AI 面试**：按岗位生成问题，记录候选人的回答。',
+          '**学生端 · 全真 AI 模拟面试官**：结合目标岗位 JD 生成面试对话，支持温和引导与高压压力面、多轮连环追问，并输出 100 分制能力评估报告。',
+          '**企业端 · HR AI 简历匹配引擎**：异步解析 PDF 简历并缓存结果，输出教育、技能、项目与综合四维评分矩阵、技能关键词命中与建议面试追问。',
+          '**简历分析与优化建议**：解析简历文本结构，帮助学生对照岗位发现表达短板。',
         ],
       },
       {
         type: 'p',
-        text: '所有 AI 结果都作为建议展示，最终决定仍然由人完成。模型输出使用结构化格式并做校验，解析失败时回退到普通文本，不阻塞主流程。',
+        text: '所有 AI 结果都作为辅助建议展示，最终录用与审核决定仍然由人完成。模型输出使用结构化格式并做字段校验，解析失败时自动回退到普通文本，不阻塞主流程。',
       },
       { type: 'h2', text: '权限与状态如何落地' },
       {
         type: 'ul',
         items: [
           'JWT 中携带用户标识与角色，拦截器统一校验，不依赖前端隐藏按钮',
-          '学生、HR、教师、管理员看到不同菜单，接口权限在后端判断',
+          '学生、HR、教师、管理员进入统一多角色工作台后按角色分发菜单与接口权限',
           '企业认证、岗位审核、投递与面试按状态推进，避免一个字段承担多种含义',
         ],
       },
@@ -360,34 +391,26 @@ export const projects: ProjectTab[] = [
       },
       {
         type: 'p',
-        text: '**AI 的不确定性**：同一个简历可能得到不同的分析结果。我的处理是把 AI 放在流程的辅助位置，不参与权限判断，也不直接写数据库。',
+        text: '**AI 的不确定性**：同一个简历可能得到不同的分析结果。我的处理是把 AI 放在流程的辅助位置，不参与权限判断，也不直接改业务状态。',
       },
       {
         type: 'p',
-        text: '**前后端联调**：接口先定字段与错误码，再并行开发页面，能减少大量返工。',
+        text: '**前后端联调与上线**：接口先定字段与错误码，再并行开发门户与工作台；部署后统一配置 HTTPS 与跨域白名单，确保公开门户和后台接口稳定连通。',
       },
-      { type: 'h2', text: '复盘' },
+      { type: 'h2', text: '线上体验与复盘' },
       {
         type: 'p',
-        text: '这个项目让我第一次完整走完“需求拆解 → 数据建模 → 接口设计 → 前后端联调 → 部署”的流程。相比单独写 CRUD，更难的是想清楚角色、状态和异常路径。',
-      },
-      {
-        type: 'p',
-        text: '下一步会补充自动化测试与更细的权限用例，并继续观察 AI 功能在真实使用中的边界。',
-      },
-      { type: 'h2', text: '结果与下一步' },
-      {
-        type: 'p',
-        text: '从岗位发布、简历投递到面试安排的主流程已经跑通，完整操作见演示视频。',
+        text: '这个项目让我第一次完整走完“需求拆解 → 数据建模 → 接口设计 → 前后端联调 → 云端部署上线”的全链路。相比单独写 CRUD，更难的是想清楚角色边界、状态流转与真实上线后的异常路径。',
       },
       {
         type: 'p',
-        text: '下一步会补上自动化测试、异常路径与更细的权限用例，并把 AI 输出失败时的回退行为覆盖到测试里。',
+        text: '目前系统已部署至 `zhihui.idnenz.cn`（云端后端首次访问若遇冷启动，等待数秒即可加载实时岗位与统计数据），也可结合上方演示录屏查看完整交互。下一步会继续补齐自动化测试与更细粒度的权限用例。',
       },
     ],
   },
   {
     id: 'ecommerce',
+    shortTitle: 'GreatWork 电商',
     title: 'GreatWork 电商管理系统',
     summary: '用 Java Servlet/JSP 与 MySQL 实现的 MVC 电商系统，覆盖商品、购物车、订单与后台管理。',
     role: '后端开发',
@@ -403,8 +426,10 @@ export const projects: ProjectTab[] = [
     video: {
       src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91.mp4',
       poster: '/videos/ecommerce-demo.jpg',
+      frame: 'browser',
     },
     chip: 'Servlet + MVC 手写框架',
+    accent: 'glacier',
     panel: {
       kind: 'table',
       header: '功能模块',
@@ -449,7 +474,7 @@ export const projects: ProjectTab[] = [
       { type: 'h2', text: 'MVC 分层' },
       {
         type: 'code',
-        lang: 'text',
+        lang: 'architecture',
         text: '浏览器\n  ↓\nServlet Controller   接收参数、调用业务、选择视图\n  ↓\nDAO                  执行 SQL、映射实体\n  ↓\nMySQL\n  ↓\nJSP + JSTL           渲染页面',
       },
       {
@@ -502,6 +527,7 @@ export const projects: ProjectTab[] = [
   },
   {
     id: 'employee',
+    shortTitle: '员工管理系统',
     title: '员工管理系统',
     summary: '基于 Spring Boot 3 与多模块 Maven 的员工管理 REST API，覆盖认证、CRUD、文件上传与报表。',
     role: '后端开发',
@@ -515,6 +541,7 @@ export const projects: ProjectTab[] = [
     updated: '2026-11-20',
     repoUrl: 'https://github.com/3323443925-gif/-Employee-Management-System',
     chip: 'CRUD + 权限矩阵',
+    accent: 'seafoam',
     panel: {
       kind: 'timeline',
       header: '接口与鉴权流程',
@@ -630,70 +657,168 @@ export const projects: ProjectTab[] = [
 
 export type CodeToken = { t: string; c?: 'comment' | 'keyword' | 'string' | 'fn' | 'num' };
 
+export interface CodeTab {
+  id: string;
+  file: string;
+  label: string;
+  project: string;
+  note: string;
+  code: CodeToken[][];
+}
+
 export const platform = {
   eyebrow: 'Stack',
   h2: '技术栈，都在真实项目里。',
   sub: '不追新，先把每一样工具用扎实，再谈组合。',
   card1: {
     title: '12 个常用工具与框架',
-    text: '都在真实项目里用过，而不是停留在教程里。',
+    text: '悬停任意工具，查看它在哪些项目里真实落地。',
     tiles: [
-      { icon: 'code', label: 'Spring Boot' },
-      { icon: 'database', label: 'MyBatis' },
-      { icon: 'database', label: 'MySQL' },
-      { icon: 'layers', label: 'Vue 3' },
-      { icon: 'brain', label: 'Spring AI' },
-      { icon: 'sparkles', label: 'DeepSeek' },
-      { icon: 'key', label: 'JWT' },
-      { icon: 'cloud', label: 'OSS' },
-      { icon: 'branch', label: 'Git' },
-      { icon: 'package', label: 'Maven' },
-      { icon: 'terminal', label: 'Linux' },
-      { icon: 'send', label: 'Postman' },
+      { icon: 'code', label: 'Spring Boot', usedIn: ['智汇校招平台', '员工管理系统'], codeTab: 'jwt' },
+      { icon: 'database', label: 'MyBatis', usedIn: ['智汇校招平台', '员工管理系统'], codeTab: 'jwt' },
+      { icon: 'database', label: 'MySQL', usedIn: ['智汇校招平台', 'GreatWork 电商', '员工管理系统'], codeTab: 'dao' },
+      { icon: 'layers', label: 'Vue 3', usedIn: ['智汇校招平台'], codeTab: 'jwt' },
+      { icon: 'brain', label: 'Spring AI', usedIn: ['智汇校招平台'], codeTab: 'ai' },
+      { icon: 'sparkles', label: 'DeepSeek', usedIn: ['智汇校招平台'], codeTab: 'ai' },
+      { icon: 'key', label: 'JWT', usedIn: ['智汇校招平台', '员工管理系统'], codeTab: 'jwt' },
+      { icon: 'cloud', label: 'OSS', usedIn: ['智汇校招平台', '员工管理系统'], codeTab: 'jwt' },
+      { icon: 'branch', label: 'Git', usedIn: ['全部公开项目'], codeTab: 'jwt' },
+      { icon: 'package', label: 'Maven', usedIn: ['智汇校招平台', 'GreatWork 电商', '员工管理系统'], codeTab: 'dao' },
+      { icon: 'terminal', label: 'Linux', usedIn: ['部署与日常开发环境'], codeTab: 'jwt' },
+      { icon: 'send', label: 'Postman', usedIn: ['REST API 联调与验证'], codeTab: 'jwt' },
     ],
   },
   card2: {
-    title: '代码窗口：JWT 拦截器',
-    text: '权限校验统一放在拦截器，控制器保持干净。',
-    tab: 'JwtInterceptor.java',
-    note: 'Maven 多模块 · pojo / utils / end-project',
-    code: [
-      [{ t: '// 拦截器统一校验 JWT 与角色', c: 'comment' as const }],
-      [
-        { t: 'String', c: 'keyword' as const },
-        { t: ' token = request' },
-        { t: '.getHeader', c: 'fn' as const },
-        { t: '(' },
-        { t: '"Authorization"', c: 'string' as const },
-        { t: ');' },
-      ],
-      [
-        { t: 'Claims', c: 'keyword' as const },
-        { t: ' claims = JwtUtils' },
-        { t: '.parse', c: 'fn' as const },
-        { t: '(token);' },
-      ],
-      [
-        { t: 'String', c: 'keyword' as const },
-        { t: ' role = claims' },
-        { t: '.get', c: 'fn' as const },
-        { t: '(' },
-        { t: '"role"', c: 'string' as const },
-        { t: ', ' },
-        { t: 'String', c: 'keyword' as const },
-        { t: '.' },
-        { t: 'class', c: 'fn' as const },
-        { t: ');' },
-      ],
-      [
-        { t: 'return', c: 'keyword' as const },
-        { t: ' RoleAllow' },
-        { t: '.matches', c: 'fn' as const },
-        { t: '(role, request' },
-        { t: '.getRequestURI', c: 'fn' as const },
-        { t: '());' },
-      ],
-    ] as CodeToken[][],
+    title: '真实项目代码片段',
+    text: '把鉴权、AI 容错与数据访问边界，干净地写进分层结构里。',
+    tabs: [
+      {
+        id: 'jwt',
+        file: 'JwtInterceptor.java',
+        label: 'JWT 鉴权',
+        project: '智汇校招平台',
+        note: 'Maven 多模块 · pojo / utils / end-project',
+        code: [
+          [{ t: '// 拦截器统一校验 JWT 与角色边界', c: 'comment' as const }],
+          [
+            { t: 'String', c: 'keyword' as const },
+            { t: ' token = req' },
+            { t: '.getHeader', c: 'fn' as const },
+            { t: '(' },
+            { t: '"Authorization"', c: 'string' as const },
+            { t: ');' },
+          ],
+          [
+            { t: 'Claims', c: 'keyword' as const },
+            { t: ' claims = JwtUtils' },
+            { t: '.parse', c: 'fn' as const },
+            { t: '(token);' },
+          ],
+          [
+            { t: 'String', c: 'keyword' as const },
+            { t: ' role = claims' },
+            { t: '.get', c: 'fn' as const },
+            { t: '(' },
+            { t: '"role"', c: 'string' as const },
+            { t: ', ' },
+            { t: 'String', c: 'keyword' as const },
+            { t: '.class);' },
+          ],
+          [
+            { t: 'return', c: 'keyword' as const },
+            { t: ' RoleAllow' },
+            { t: '.matches', c: 'fn' as const },
+            { t: '(role, req' },
+            { t: '.getRequestURI', c: 'fn' as const },
+            { t: '());' },
+          ],
+        ],
+      },
+      {
+        id: 'ai',
+        file: 'ResumeAiService.java',
+        label: 'AI 容错回退',
+        project: '智汇校招平台',
+        note: 'Spring AI + DeepSeek · 解析失败降级不阻塞主流程',
+        code: [
+          [{ t: '// 结构化解析失败时安全回退为文本建议', c: 'comment' as const }],
+          [
+            { t: 'try', c: 'keyword' as const },
+            { t: ' {' },
+          ],
+          [
+            { t: '  ' },
+            { t: 'return', c: 'keyword' as const },
+            { t: ' chatClient' },
+            { t: '.prompt', c: 'fn' as const },
+            { t: '(resumePrompt)' },
+          ],
+          [
+            { t: '    ' },
+            { t: '.call', c: 'fn' as const },
+            { t: '()' },
+            { t: '.entity', c: 'fn' as const },
+            { t: '(ResumeAdvice.' },
+            { t: 'class', c: 'keyword' as const },
+            { t: ');' },
+          ],
+          [
+            { t: '} ' },
+            { t: 'catch', c: 'keyword' as const },
+            { t: ' (Exception ex) {' },
+          ],
+          [
+            { t: '  ' },
+            { t: 'return', c: 'keyword' as const },
+            { t: ' ResumeAdvice' },
+            { t: '.fallbackText', c: 'fn' as const },
+            { t: '(rawText);' },
+          ],
+          [{ t: '}' }],
+        ],
+      },
+      {
+        id: 'dao',
+        file: 'DAOProxy.java',
+        label: '手写代理',
+        project: 'GreatWork 电商管理系统',
+        note: 'Java 23 + Servlet 6 · 业务层零重复连接管理',
+        code: [
+          [{ t: '// 统一封装 JDBC 连接获取、事务提交与释放', c: 'comment' as const }],
+          [
+            { t: 'Connection', c: 'keyword' as const },
+            { t: ' conn = DbPool' },
+            { t: '.acquire', c: 'fn' as const },
+            { t: '();' },
+          ],
+          [
+            { t: 'try', c: 'keyword' as const },
+            { t: ' {' },
+          ],
+          [
+            { t: '  ' },
+            { t: 'Object', c: 'keyword' as const },
+            { t: ' res = method' },
+            { t: '.invoke', c: 'fn' as const },
+            { t: '(target, args);' },
+          ],
+          [
+            { t: '  conn' },
+            { t: '.commit', c: 'fn' as const },
+            { t: '(); ' },
+            { t: 'return', c: 'keyword' as const },
+            { t: ' res;' },
+          ],
+          [
+            { t: '} ' },
+            { t: 'finally', c: 'keyword' as const },
+            { t: ' { DbPool' },
+            { t: '.release', c: 'fn' as const },
+            { t: '(conn); }' },
+          ],
+        ],
+      },
+    ] as CodeTab[],
   },
   card3: {
     title: '工程实践',
@@ -715,28 +840,32 @@ export const platform = {
 
 export interface Work {
   title: string;
+  tag: string;
   src: string;
+  poster?: string;
+  posterTime?: number;
 }
 
 export const works: Work[] = [
-  { title: '运营短片 01', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/10.mp4' },
-  { title: '运营短片 02', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/9%E6%94%B9.mp4' },
-  { title: '运营短片 03', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/8.1.mp4' },
-  { title: '运营短片 04', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/7.mp4' },
-  { title: '运营短片 05', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/6.mp4' },
-  { title: '运营短片 06', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/5.mp4' },
-  { title: '运营短片 07', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/5.1.mp4' },
-  { title: '运营短片 08', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/4.mp4' },
-  { title: '运营短片 09', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/3.mp4' },
+  { title: '运营短片 01', tag: '脚本 · 剪辑', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/10.mp4' },
+  { title: '运营短片 02', tag: '节奏 · 字幕', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/9%E6%94%B9.mp4' },
+  { title: '运营短片 03', tag: '脚本 · 包装', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/8.1.mp4' },
+  { title: '运营短片 04', tag: '选题 · 剪辑', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/7.mp4' },
+  { title: '运营短片 05', tag: '脚本 · 剪辑', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/6.mp4' },
+  { title: '运营短片 06', tag: '节奏 · 包装', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/5.mp4' },
+  { title: '运营短片 07', tag: '脚本 · 字幕', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/5.1.mp4' },
+  { title: '运营短片 08', tag: '剪辑 · 包装', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/4.mp4' },
+  { title: '运营短片 09', tag: '脚本 · 剪辑', src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/3.mp4' },
   {
     title: '运营短片 10',
+    tag: '首期 · 剪辑',
     src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/%E7%AC%AC%E4%B8%80%E5%A4%A92.mp4',
   },
 ];
 
 export const worksSection = {
   eyebrow: 'Editing · Script',
-  h2: '剪辑 / 脚本：把信息剪成节奏。',
+  h2: '剪辑与脚本，把信息剪成节奏。',
   sub: '运营期间 10 条短片：从选题、脚本到剪辑、字幕与成片包装。',
   craftQuote: '先让信息站住，再让节奏好看。',
   craft: [
@@ -756,7 +885,7 @@ export const worksSection = {
       text: '按发布平台调整画幅、封面、标题与时长，让成片适配具体的观看场景。',
     },
   ],
-  foot: ['点击封面播放 · 视频按需加载', '10 条作品 · 持续更新'],
+  foot: ['直接展示视频画面 · 悬停静音预览 · 竖屏视频自适应竖屏播放', '10 条作品 · 支持弹窗内连续切换'],
 };
 
 export interface VideoItem {
@@ -764,25 +893,28 @@ export interface VideoItem {
   title: string;
   src: string;
   poster?: string;
+  orientation?: 'portrait' | 'landscape';
+  aspectRatio?: number;
 }
 
 export const demoVideos = {
   campus: {
     index: 'DEMO 01',
-    title: '校园企业招聘平台 · 演示',
+    title: '智汇校招 · 校企招聘平台演示',
     src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/%E6%A0%A1%E4%BC%81%E6%8B%9B%E8%81%98%E5%B9%B3%E5%8F%B0.mp4',
-    poster: '/videos/campus-demo.jpg',
+    orientation: 'landscape' as const,
   },
   ecommerce: {
     index: 'DEMO 02',
     title: 'GreatWork 电商管理系统 · 演示',
     src: 'https://ssfeng-java-ai.oss-cn-beijing.aliyuncs.com/%E6%BC%94%E7%A4%BA%E8%A7%86%E9%A2%91.mp4',
     poster: '/videos/ecommerce-demo.jpg',
+    orientation: 'landscape' as const,
   },
 };
 
 // ---------------------------------------------------------------------------
-// Writing #writing（三篇文章全文，手工结构化为块数组）
+// Writing #writing（三篇文章全文 + 独立阅读页）
 // ---------------------------------------------------------------------------
 
 export type Block =
@@ -801,12 +933,14 @@ export interface Article {
   summary: string;
   date: string;
   minutes: number;
+  tags: string[];
   blocks: Block[];
 }
 
 export const writing = {
-  h2: '文章，全文在读。',
-  text: '三篇工程记录：学习路线、平台设计与 Servlet 取舍。',
+  eyebrow: 'Writing',
+  h2: '工程笔记与复盘。',
+  text: '三篇一手实践记录：学习路线、系统设计取舍与框架底层理解。点击任意条目进入精读页。',
 };
 
 export const articles: Article[] = [
@@ -816,6 +950,7 @@ export const articles: Article[] = [
     summary: '后端学生补 AI 全栈，不是再学一个框架，而是把模型接进完整系统。',
     date: '2026.11.12',
     minutes: 3,
+    tags: ['学习路线', 'Java 后端', 'AI 全栈'],
     blocks: [
       { type: 'h2', text: '为什么是 AI 全栈' },
       {
@@ -878,6 +1013,7 @@ export const articles: Article[] = [
     summary: '招聘系统的难点不只在接口，而在角色、状态和 AI 输出的边界。',
     date: '2026.10.29',
     minutes: 3,
+    tags: ['系统设计', 'Spring AI', '权限与状态'],
     blocks: [
       { type: 'h2', text: '四类角色不是四个菜单' },
       { type: 'p', text: '学生、HR、教师、管理员，看起来只是四套页面，实际是四套权限与流程。' },
@@ -934,6 +1070,7 @@ export const articles: Article[] = [
     summary: '不用 Spring 写完一个电商系统后，我才真正看懂框架替我做了什么。',
     date: '2026.08.16',
     minutes: 3,
+    tags: ['Servlet', '设计模式', '工程基础'],
     blocks: [
       { type: 'h2', text: '为什么还做 Servlet' },
       {
@@ -945,7 +1082,7 @@ export const articles: Article[] = [
       { type: 'p', text: '项目按控制器、数据访问、实体与视图分层：' },
       {
         type: 'code',
-        lang: 'text',
+        lang: 'architecture',
         text: 'Servlet Controller → DAO → MySQL\n        ↓\n   JSP + JSTL 渲染',
       },
       { type: 'p', text: '控制器只负责接收参数、调用业务和选择视图；DAO 负责 SQL 与实体映射；JSP 只做展示。' },
@@ -1025,7 +1162,7 @@ export const about = {
     {
       time: '2026',
       title: '项目实践',
-      text: '完成校园招聘平台、员工管理系统与电商系统三个 Java 项目，覆盖 Servlet 与 Spring Boot；目前在做面向西语市场的视频二维码产品 QRveo。',
+      text: '完成智汇校招平台（已部署上线）、员工管理系统与电商系统三个 Java 项目，覆盖 Servlet 与 Spring Boot；目前在做面向西语市场的视频二维码产品 QRveo。',
     },
     {
       time: '持续',
@@ -1041,12 +1178,10 @@ export const about = {
 
 export const finalCta = {
   h2: '有项目、文章或想法，欢迎聊聊。',
-  sub: '不在页面上公开邮箱。可以通过 GitHub 找到我，或在任意仓库提 Issue。',
+  sub: '不在页面公开邮箱，欢迎通过 GitHub 或在任意仓库提 Issue 联系我。',
   primary: { label: '前往 GitHub', href: site.github },
-  secondary: { label: '看看文章', href: '#writing' },
+  secondary: { label: '复制 GitHub 链接' },
   note: '软件技术 · 在读 · 目标 AI 全栈',
-  chipTop: '持续更新',
-  chipBottom: 'GitHub Pages · 已上线',
 };
 
 // ---------------------------------------------------------------------------
@@ -1054,34 +1189,34 @@ export const finalCta = {
 // ---------------------------------------------------------------------------
 
 export const footer = {
-  blurb: 'fengfengfeng12 · 从 Java 后端，走向 AI 全栈。',
+  blurb: '从 Java 后端出发，把真实工程与 AI 能力接进完整产品。',
   status: '持续更新中',
   hosting: 'Hosted on GitHub Pages',
   columns: [
     {
       heading: '站内',
       links: [
-        { label: '项目', href: '#projects' },
-        { label: '作品', href: '#works' },
-        { label: '文章', href: '#writing' },
-        { label: '关于', href: '#about' },
+        { label: '项目', href: '/#projects' },
+        { label: '作品', href: '/#works' },
+        { label: '文章', href: '/#writing' },
+        { label: '关于', href: '/#about' },
       ],
     },
     {
       heading: '项目',
       links: [
-        { label: 'QRveo 视频二维码平台', href: '#projects' },
-        { label: '校园企业招聘平台', href: '#projects' },
-        { label: 'GreatWork 电商管理系统', href: '#projects' },
-        { label: '员工管理系统', href: '#projects' },
+        { label: 'QRveo 视频二维码', href: '/projects/qrveo/' },
+        { label: '智汇校招 · 校企平台', href: '/projects/campus/' },
+        { label: 'GreatWork 电商系统', href: '/projects/ecommerce/' },
+        { label: '员工管理系统', href: '/projects/employee/' },
       ],
     },
     {
       heading: '联系',
       links: [
-        { label: '联系我', href: '#contact' },
+        { label: '联系我', href: '/#contact' },
         { label: 'GitHub ↗', href: site.github, external: true },
-        { label: '文章', href: '#writing' },
+        { label: '工程笔记', href: '/#writing' },
       ],
     },
   ],

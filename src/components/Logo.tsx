@@ -21,9 +21,11 @@ export function LogoMark({ size = 28 }: { size?: number }) {
 
 export default function Logo() {
   return (
-    <a href="#top" className="flex items-center gap-[10px]" aria-label={`${site.name} · 回到顶部`}>
-      <LogoMark size={28} />
-      <span className="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">{site.name}</span>
+    <a href="/" className="group flex items-center gap-[10px]" aria-label={`${site.name} · 返回首页`}>
+      <span className="transition-transform duration-200 group-hover:scale-[1.04]">
+        <LogoMark size={28} />
+      </span>
+      <span className="font-display text-[19px] font-semibold tracking-[-0.02em] text-ink">{site.name}</span>
     </a>
   );
 }

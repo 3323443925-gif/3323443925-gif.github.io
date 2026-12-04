@@ -6,35 +6,66 @@ import LogoStrip from './sections/LogoStrip';
 import Metrics from './sections/Metrics';
 import FeatureTabs from './sections/FeatureTabs';
 import Platform from './sections/Platform';
-import Works from './sections/Works';
+import Works, { type VideoPlaylistPayload } from './sections/Works';
 import Writing from './sections/Writing';
 import About from './sections/About';
 import FinalCta from './sections/FinalCta';
 import Footer from './sections/Footer';
 import ProjectDetail from './sections/ProjectDetail';
+import ArticleDetail from './sections/ArticleDetail';
 import VideoDialog from './components/VideoDialog';
-import { projects } from './content';
+import { articles, projects } from './content';
 import type { VideoItem } from './content';
 
-type Route = { kind: 'home' } | { kind: 'project'; id: string };
+type Route =
+  | { kind: 'home' }
+  | { kind: 'project'; id: string }
+  | { kind: 'article'; slug: string };
 
 function parseRoute(): Route {
-  const match = window.location.pathname.match(/^\/projects\/([a-z0-9-]+)\/?$/);
-  if (match && projects.some((project) => project.id === match[1])) {
-    return { kind: 'project', id: match[1] };
+  const path = window.location.pathname;
+  const projectMatch = path.match(/^\/projects\/([a-z0-9-]+)\/?$/);
+  if (projectMatch && projects.some((p) => p.id === projectMatch[1])) {
+    return { kind: 'project', id: projectMatch[1] };
+  }
+  const articleMatch = path.match(/^\/writing\/([a-z0-9-]+)\/?$/);
+  if (articleMatch && articles.some((a) => a.slug === articleMatch[1])) {
+    return { kind: 'article', slug: articleMatch[1] };
   }
   return { kind: 'home' };
 }
 
 function scrollToHash(hash: string) {
+  if (!hash || hash === '#') return;
+  // 双帧等待新路由 DOM 挂载完成后再定位，避免跨页锚点滚偏
   requestAnimationFrame(() => {
-    document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
+    requestAnimationFrame(() => {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
   });
 }
 
 export default function App() {
-  const [videoItem, setVideoItem] = useState<VideoItem | null>(null);
+  const [videoState, setVideoState] = useState<{ items: VideoItem[]; index: number }>({
+    items: [],
+    index: 0,
+  });
   const [route, setRoute] = useState<Route>(() => parseRoute());
+
+  const openSingleVideo = useCallback((item: VideoItem) => {
+    setVideoState({ items: [item], index: 0 });
+  }, []);
+
+  const openPlaylist = useCallback((payload: VideoPlaylistPayload) => {
+    setVideoState({ items: payload.items, index: payload.startIndex });
+  }, []);
+
+  const closeVideo = useCallback(() => {
+    setVideoState({ items: [], index: 0 });
+  }, []);
 
   const navigate = useCallback((to: string) => {
     window.history.pushState(null, '', to);
@@ -66,7 +97,7 @@ export default function App() {
     const onPop = () => {
       setRoute(parseRoute());
       if (window.location.hash) {
-        document.querySelector(window.location.hash)?.scrollIntoView();
+        scrollToHash(window.location.hash);
       } else {
         window.scrollTo(0, 0);
       }
@@ -78,13 +109,28 @@ export default function App() {
       const anchor = target?.closest?.('a');
       if (!anchor) return;
       const href = anchor.getAttribute('href') || '';
-      if (href.startsWith('/projects/')) {
+
+      if (href.startsWith('/projects/') || href.startsWith('/writing/')) {
         event.preventDefault();
         navigate(href);
       } else if (href === '/') {
         event.preventDefault();
-        navigate('/');
-      } else if (href.startsWith('#') && window.location.pathname !== '/') {
+        if (window.location.pathname === '/') {
+          window.history.pushState(null, '', '/');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          navigate('/');
+        }
+      } else if (href.startsWith('/#')) {
+        event.preventDefault();
+        const hash = href.slice(1);
+        if (window.location.pathname === '/') {
+          window.history.pushState(null, '', href);
+          scrollToHash(hash);
+        } else {
+          navigate(href);
+        }
+      } else if (href.startsWith('#') && !href.startsWith('#sec-') && window.location.pathname !== '/') {
         event.preventDefault();
         navigate('/' + href);
       }
@@ -100,29 +146,40 @@ export default function App() {
 
   const project =
     route.kind === 'project' ? projects.find((item) => item.id === route.id) : undefined;
+  const article =
+    route.kind === 'article' ? articles.find((item) => item.slug === route.slug) : undefined;
 
   return (
     <MotionConfig reducedMotion="user">
-      <Header />
+      <Header routeKind={route.kind} />
       {project ? (
         <main>
           <ProjectDetail project={project} />
+        </main>
+      ) : article ? (
+        <main>
+          <ArticleDetail article={article} />
         </main>
       ) : (
         <main>
           <Hero />
           <LogoStrip />
           <Metrics />
-          <FeatureTabs openVideo={setVideoItem} />
+          <FeatureTabs openVideo={openSingleVideo} />
           <Platform />
-          <Works openVideo={setVideoItem} />
+          <Works openPlaylist={openPlaylist} />
           <Writing />
           <About />
           <FinalCta />
         </main>
       )}
       <Footer />
-      <VideoDialog item={videoItem} onClose={() => setVideoItem(null)} />
+      <VideoDialog
+        items={videoState.items}
+        activeIndex={videoState.index}
+        onChangeIndex={(index) => setVideoState((prev) => ({ ...prev, index }))}
+        onClose={closeVideo}
+      />
     </MotionConfig>
   );
 }

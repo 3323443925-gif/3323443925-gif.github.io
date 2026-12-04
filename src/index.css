@@ -3,23 +3,49 @@
 @tailwind utilities;
 
 body {
-  background: #fbfaf8;
+  background-color: #fbfaf8;
   color: #3a4458;
-  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-family:
+    'Inter Variable', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   font-feature-settings: 'cv11';
+}
+
+/* 极克制的温润纸感微纹理，让暖白画布更有实体呼吸感 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-::selection {
-  background: rgba(179, 157, 255, 0.4);
+.text-balance {
+  text-wrap: balance;
 }
 
-section[id] {
-  scroll-margin-top: 88px;
+.text-pretty {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: rgba(179, 157, 255, 0.36);
+  color: #0e1525;
+}
+
+section[id],
+h2[id],
+h3[id] {
+  scroll-margin-top: 96px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -29,7 +55,7 @@ section[id] {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(91, 75, 255, 0.45);
+  outline: 2.5px solid rgba(91, 75, 255, 0.48);
   outline-offset: 2px;
 }
 
@@ -48,23 +74,13 @@ section[id] {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes bob-sm {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes pulse-dot {
   0% {
-    box-shadow: 0 0 0 0 rgba(18, 162, 107, 0.45);
+    box-shadow: 0 0 0 0 rgba(18, 162, 107, 0.42);
   }
   100% {
     box-shadow: 0 0 0 6px rgba(18, 162, 107, 0);
@@ -73,50 +89,81 @@ section[id] {
 
 @layer components {
   .glass {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     box-shadow:
-      0 0 0 1px rgba(14, 21, 37, 0.06),
-      0 1px 2px rgba(14, 21, 37, 0.06),
-      0 12px 32px -8px rgba(14, 21, 37, 0.16),
-      0 40px 80px -24px rgba(76, 56, 160, 0.22);
+      0 0 0 1px rgba(14, 21, 37, 0.05),
+      0 1px 2px rgba(14, 21, 37, 0.05),
+      0 12px 28px -8px rgba(14, 21, 37, 0.12),
+      0 26px 56px -24px rgba(76, 56, 160, 0.14);
   }
 
   .glass-strong {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(20px) saturate(155%);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow:
-      0 0 0 1px rgba(14, 21, 37, 0.06),
-      0 1px 2px rgba(14, 21, 37, 0.06),
-      0 12px 32px -8px rgba(14, 21, 37, 0.16),
-      0 40px 80px -24px rgba(76, 56, 160, 0.22);
+      0 0 0 1px rgba(14, 21, 37, 0.05),
+      0 1px 2px rgba(14, 21, 37, 0.05),
+      0 14px 32px -10px rgba(14, 21, 37, 0.13),
+      0 28px 60px -24px rgba(76, 56, 160, 0.15);
   }
 
   .glass-chip {
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 2px rgba(14, 21, 37, 0.04);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-ink font-semibold text-white shadow-obsidian transition-all duration-200 hover:-translate-y-px hover:bg-[#1B243B] active:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-line bg-white/80 font-semibold text-ink transition-all duration-200 hover:-translate-y-px hover:border-[#D5CFC6] hover:bg-white hover:shadow-card active:translate-y-0;
   }
 }
 
-.hero-stack-scale {
-  transform: scale(0.82);
-  transform-origin: top center;
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-@media (min-width: 1024px) {
-  .hero-stack-scale {
-    transform: none;
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 深色代码块里的极细低存在感滚动条 */
+.code-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.code-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.code-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .animate-marquee {
-  animation: marquee 38s linear infinite;
+  animation: marquee 46s linear infinite;
 }
 
 .marquee-row:hover .animate-marquee {
@@ -124,21 +171,16 @@ section[id] {
 }
 
 .animate-bob {
-  animation: bob 7s ease-in-out infinite;
-}
-
-.animate-bob-sm {
-  animation: bob-sm 6s ease-in-out infinite;
+  animation: bob 8s ease-in-out infinite;
 }
 
 .animate-pulse-dot {
-  animation: pulse-dot 2s ease-out infinite;
+  animation: pulse-dot 2.2s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-bob,
-  .animate-bob-sm,
   .animate-pulse-dot {
     animation: none;
   }

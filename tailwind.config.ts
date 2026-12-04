@@ -1,5 +1,15 @@
 import type { Config } from 'tailwindcss';
 
+const CJK_SANS = [
+  '"PingFang SC"',
+  '"HarmonyOS Sans SC"',
+  '"Hiragino Sans GB"',
+  '"Noto Sans SC"',
+  '"Microsoft YaHei"',
+  'system-ui',
+  'sans-serif',
+];
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -29,9 +39,9 @@ export default {
         'g-seafoam': '#9EECD0',
       },
       fontFamily: {
-        display: ['"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
-        sans: ['"Inter Variable"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
+        display: ['"Instrument Sans Variable"', ...CJK_SANS],
+        sans: ['"Inter Variable"', ...CJK_SANS],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       maxWidth: {
         container: '1200px',
@@ -43,9 +53,11 @@ export default {
       },
       boxShadow: {
         panel:
-          '0 1px 2px rgba(14,21,37,0.06), 0 12px 32px -8px rgba(14,21,37,0.16), 0 40px 80px -24px rgba(76,56,160,0.22)',
-        lift: '0 2px 4px rgba(14,21,37,0.05), 0 24px 48px -12px rgba(14,21,37,0.18)',
-        card: '0 1px 2px rgba(14,21,37,0.04), 0 8px 24px -12px rgba(14,21,37,0.10)',
+          '0 1px 2px rgba(14,21,37,0.05), 0 12px 28px -8px rgba(14,21,37,0.12), 0 28px 60px -22px rgba(76,56,160,0.14)',
+        lift: '0 2px 6px rgba(14,21,37,0.04), 0 18px 36px -12px rgba(14,21,37,0.13)',
+        card: '0 1px 2px rgba(14,21,37,0.03), 0 6px 20px -10px rgba(14,21,37,0.08)',
+        obsidian:
+          'inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(14,21,37,0.16), 0 8px 20px -6px rgba(14,21,37,0.24)',
       },
     },
   },

@@ -1,64 +1,85 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, CircleCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import MeshGradient from '../components/MeshGradient';
-import { finalCta } from '../content';
+import { finalCta, site } from '../content';
 
 const ENTRANCE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export default function FinalCta() {
   const reduced = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+
+  const copyGithub = async () => {
+    try {
+      await navigator.clipboard.writeText(site.github);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // 忽略剪贴板权限拒绝
+    }
+  };
 
   return (
-    <section id="contact" className="py-24">
+    <section id="contact" className="pb-20 pt-8 md:pb-24 md:pt-12">
       <div className="mx-auto max-w-container px-5 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, scale: reduced ? 1 : 0.98 }}
+          initial={{ opacity: 0, scale: reduced ? 1 : 0.985 }}
           whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.8, ease: ENTRANCE }}
-          className="relative min-h-[380px] overflow-hidden rounded-cta md:min-h-[440px]"
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.7, ease: ENTRANCE }}
+          className="relative min-h-[360px] overflow-hidden rounded-cta md:min-h-[410px]"
           style={{ boxShadow: '0 0 0 1px rgba(14,21,37,0.06)' }}
         >
           <MeshGradient seed={7} className="absolute inset-0 z-0" />
 
-          <span
-            className="glass absolute right-10 top-8 z-10 hidden h-[38px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink md:flex"
-            style={{ animationDuration: '6s' }}
-          >
-            <Sparkles size={14} className="text-iris" />
-            {finalCta.chipTop}
-          </span>
-          <span
-            className="glass absolute bottom-8 left-10 z-10 hidden h-[38px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold text-ink md:flex"
-            style={{ animationDuration: '7s' }}
-          >
-            <CircleCheck size={14} className="text-positive" />
-            {finalCta.chipBottom}
-          </span>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1]"
+            style={{
+              background:
+                'radial-gradient(65% 70% at 50% 50%, rgba(251,250,248,0.52) 0%, rgba(251,250,248,0.12) 68%, transparent 100%)',
+            }}
+          />
 
-          <div className="relative z-10 flex min-h-[380px] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[440px]">
-            <h2 className="m-0 max-w-[760px] font-display text-[clamp(36px,4.6vw,64px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
-              {finalCta.h2}
+          <div className="relative z-10 flex min-h-[360px] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[410px]">
+            <h2 className="text-balance m-0 max-w-[820px] font-display text-[clamp(28px,4vw,52px)] font-semibold leading-[1.12] tracking-[-0.024em] text-ink">
+              有项目、文章或想法，
+              <br className="sm:hidden" />
+              欢迎聊聊。
             </h2>
-            <p className="mt-5 max-w-[520px] text-[18px] leading-[1.6] text-ink-soft">{finalCta.sub}</p>
-            <div className="mt-8 flex flex-col items-center gap-3 min-[640px]:flex-row">
+            <p className="text-balance mt-5 max-w-[540px] text-[16.5px] leading-[1.68] text-ink-soft sm:text-[18px]">
+              {finalCta.sub}
+            </p>
+            <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
               <a
                 href={finalCta.primary.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 text-[15.5px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#1F2940] min-[640px]:w-auto"
+                className="btn-primary group h-12 w-full px-6 text-[15px] sm:w-auto"
               >
                 {finalCta.primary.label}
                 <ArrowRight size={16} className="ml-2 transition-transform duration-200 group-hover:translate-x-[3px]" />
               </a>
-              <a
-                href={finalCta.secondary.href}
-                className="glass-chip flex h-12 w-full items-center justify-center rounded-full px-6 text-[15.5px] font-semibold text-ink min-[640px]:w-auto"
+              <button
+                type="button"
+                onClick={copyGithub}
+                className="glass-chip inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold text-ink transition-all duration-200 hover:-translate-y-px hover:bg-white/85 sm:w-auto"
               >
-                {finalCta.secondary.label}
-              </a>
+                {copied ? (
+                  <>
+                    <Check size={16} className="text-positive" />
+                    <span className="text-positive">已复制 GitHub 链接</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={15} />
+                    <span>{finalCta.secondary.label}</span>
+                  </>
+                )}
+              </button>
             </div>
-            <p className="mt-4 text-[13.5px] font-medium text-ink-soft">{finalCta.note}</p>
+            <p className="m-0 mt-5 text-[13px] font-medium text-ink-soft/90">{finalCta.note}</p>
           </div>
         </motion.div>
       </div>

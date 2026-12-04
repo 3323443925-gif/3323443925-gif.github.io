@@ -27,26 +27,25 @@ export default function Hero() {
   const isDesktop = useIsDesktop();
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  const base = isDesktop ? { x: 10, y: -16, z: 2 } : { x: 6, y: -8, z: 0 };
-  const spring = { stiffness: 90, damping: 18 };
+  // 克制的 3D 呼吸角度：既保留灵动玻璃层次，又绝不扭曲文字或引起错位遮挡
+  const base = isDesktop ? { x: 4, y: -7 } : { x: 0, y: 0 };
+  const spring = { stiffness: 90, damping: 20 };
   const rx = useSpring(base.x, spring);
   const ry = useSpring(base.y, spring);
-  const rz = useSpring(base.z, spring);
 
   useEffect(() => {
     rx.set(base.x);
     ry.set(base.y);
-    rz.set(base.z);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDesktop]);
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (reduced || !sectionRef.current) return;
+    if (reduced || !isDesktop || !sectionRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    ry.set(base.y + nx * 6);
-    rx.set(base.x - ny * 4);
+    ry.set(base.y + nx * 4.5);
+    rx.set(base.x - ny * 3);
   };
 
   const onPointerLeave = () => {
@@ -55,22 +54,19 @@ export default function Hero() {
   };
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-  const yA = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const yB = useTransform(scrollYProgress, [0, 1], [0, -150]);
-  const yC = useTransform(scrollYProgress, [0, 1], [0, -220]);
-  const scrollRotX = useTransform(scrollYProgress, [0, 1], [0, 8]);
-  const tilt = useMotionTemplate`rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  const stageY = useTransform(scrollYProgress, [0, 1], [0, -48]);
+  const tilt = useMotionTemplate`rotateX(${rx}deg) rotateY(${ry}deg)`;
 
   const textReveal = (delay: number) => ({
-    initial: { opacity: 0, y: 20 },
+    initial: { opacity: 0, y: reduced ? 0 : 14 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, delay, ease: ENTRANCE },
+    transition: { duration: 0.55, delay, ease: ENTRANCE },
   });
 
   const panelReveal = (delay: number) => ({
-    initial: { opacity: 0, y: 80, scale: 0.96 },
+    initial: { opacity: 0, y: reduced ? 0 : 28, scale: reduced ? 1 : 0.98 },
     animate: { opacity: 1, y: 0, scale: 1 },
-    transition: { duration: 1.0, delay, ease: ENTRANCE },
+    transition: { duration: 0.7, delay, ease: ENTRANCE },
   });
 
   return (
@@ -79,121 +75,126 @@ export default function Hero() {
       ref={sectionRef}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="relative min-h-[760px] overflow-hidden pt-[120px] pb-24 lg:min-h-[880px] lg:pt-[152px]"
+      className="relative overflow-hidden pb-24 pt-[112px] lg:min-h-[820px] lg:pb-32 lg:pt-[136px]"
     >
       <MeshGradient seed={1} className="absolute inset-0 z-0" />
 
-      <div className="relative z-10 mx-auto grid max-w-container grid-cols-1 gap-16 px-5 sm:px-6 lg:grid-cols-12 lg:gap-6">
+      {/* 极柔和的左侧柔光衬底：保证无论背景渐变如何流动，文字始终高对比清晰 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            'radial-gradient(65% 75% at 22% 42%, rgba(251,250,248,0.52) 0%, rgba(251,250,248,0.16) 55%, transparent 100%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto grid max-w-container grid-cols-1 items-center gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-10">
+        {/* 左侧身份与叙事 */}
         <div className="lg:col-span-6">
-          <motion.div {...textReveal(0.05)}>
+          <motion.div {...textReveal(0)}>
             <a
               href={hero.eyebrow.href}
-              className="glass-chip group inline-flex h-8 items-center gap-2 rounded-full py-0 pl-1.5 pr-3.5 text-[13.5px] font-medium text-ink"
+              className="glass-chip group inline-flex h-8 items-center gap-2 rounded-full py-0 pl-1.5 pr-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-white/85"
             >
-              <span className="flex h-5 items-center rounded-full bg-ink px-2 text-[11.5px] font-semibold text-white">
+              <span className="flex h-5 items-center rounded-full bg-ink px-2 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-white">
                 {hero.eyebrow.pill}
               </span>
-              {hero.eyebrow.text}
-              <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-[3px]" />
+              <span>{hero.eyebrow.text}</span>
+              <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-[3px]" />
             </a>
           </motion.div>
 
           <motion.h1
-            {...textReveal(0.12)}
-            className="mt-6 max-w-[620px] font-display text-[clamp(44px,6vw,84px)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink"
+            {...textReveal(0.05)}
+            className="text-balance mt-6 max-w-[600px] font-display text-[clamp(38px,5.2vw,72px)] font-semibold leading-[1.09] tracking-[-0.025em] text-ink"
           >
             {hero.h1[0]}
-            <br className="hidden md:block" />
+            <br />
             {hero.h1[1]}
           </motion.h1>
 
-          <motion.p {...textReveal(0.24)} className="mt-6 max-w-[520px] text-[19px] leading-[1.6] text-ink-soft">
+          <motion.p
+            {...textReveal(0.1)}
+            className="text-pretty mt-5 max-w-[500px] text-[17px] leading-[1.7] text-ink-soft sm:text-[18.5px]"
+          >
             {hero.subline}
           </motion.p>
 
-          <motion.div {...textReveal(0.32)} className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-            <a
-              href={hero.ctaPrimary.href}
-              className="group flex h-12 w-full items-center justify-center rounded-full bg-ink px-[22px] text-[15.5px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#1F2940] sm:w-auto"
-            >
+          <motion.div
+            {...textReveal(0.14)}
+            className="mt-8 flex flex-col items-start gap-3.5 sm:flex-row sm:items-center sm:gap-5"
+          >
+            <a href={hero.ctaPrimary.href} className="btn-primary group h-12 w-full px-6 text-[15px] sm:w-auto">
               {hero.ctaPrimary.label}
               <ArrowRight size={16} className="ml-2 transition-transform duration-200 group-hover:translate-x-[3px]" />
             </a>
             <a
               href={hero.ctaSecondary.href}
-              className="group flex items-center text-[15.5px] font-semibold text-ink"
+              className="group inline-flex h-11 items-center text-[15px] font-semibold text-ink transition-colors hover:text-iris"
             >
               {hero.ctaSecondary.label}
-              <ArrowRight size={16} className="ml-1.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
+              <ArrowRight size={15} className="ml-1.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
             </a>
           </motion.div>
 
-          <motion.ul {...textReveal(0.4)} className="mt-9 flex list-none flex-wrap items-center gap-x-3 gap-y-2 p-0 text-[13.5px] font-medium text-ink-soft">
+          <motion.ul
+            {...textReveal(0.18)}
+            className="mt-8 flex list-none flex-wrap items-center gap-x-3 gap-y-2 p-0 text-[13px] font-medium text-ink-soft/90"
+          >
             {hero.trust.map((item, i) => (
               <li key={item} className="flex items-center gap-3">
-                {i > 0 && <span className="h-1 w-1 rounded-full bg-muted" aria-hidden="true" />}
+                {i > 0 && <span className="h-1 w-1 rounded-full bg-ink/30" aria-hidden="true" />}
                 {item}
               </li>
             ))}
           </motion.ul>
         </div>
 
-        <div className="lg:col-span-6">
-          <div className="hero-stack-scale relative mx-auto h-[440px] w-full max-w-[420px] lg:h-[540px] lg:max-w-none">
-            <motion.div style={{ rotateX: reduced ? 0 : scrollRotX, transformStyle: 'preserve-3d' }} className="absolute inset-0">
-              <motion.div style={{ transform: reduced ? undefined : tilt, transformStyle: 'preserve-3d' }} className="absolute inset-0">
-                <motion.div
-                  {...panelReveal(0.2)}
-                  className="absolute left-[6%] top-[96px] w-[min(440px,94%)]"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <motion.div style={{ y: reduced ? 0 : yA, transformStyle: 'preserve-3d' }}>
-                    <div className="animate-bob" style={{ animationDuration: '7s' }}>
-                      <HeroOverviewPanel />
-                    </div>
-                  </motion.div>
-                </motion.div>
-
-                <motion.div
-                  {...panelReveal(0.45)}
-                  className="absolute right-0 top-[24px] w-[250px]"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <motion.div style={{ y: reduced ? 0 : yB, transformStyle: 'preserve-3d' }}>
-                    <div style={{ transform: 'translateZ(70px)', transformStyle: 'preserve-3d' }}>
-                      <div className="animate-bob" style={{ animationDuration: '6s', animationDelay: '1.2s' }}>
-                        <StackPanel />
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.div>
-
-                <motion.div
-                  {...panelReveal(0.65)}
-                  className="absolute left-0 top-[392px] w-[min(300px,94%)]"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <motion.div style={{ y: reduced ? 0 : yC, transformStyle: 'preserve-3d' }}>
-                    <div style={{ transform: 'translateZ(130px)', transformStyle: 'preserve-3d' }}>
-                      <div className="animate-bob" style={{ animationDuration: '8s', animationDelay: '2.4s' }}>
-                        <ArticleToast />
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
+        {/* 右侧玻璃展台：零遮挡错落结构，桌面保留轻微 3D 呼吸，移动端干练直排 */}
+        <div className="lg:col-span-6" style={{ perspective: isDesktop ? '1400px' : undefined }}>
+          <motion.div
+            style={{
+              y: isDesktop && !reduced ? stageY : 0,
+              transform: isDesktop && !reduced ? tilt : undefined,
+              transformStyle: isDesktop ? 'preserve-3d' : undefined,
+            }}
+            className="mx-auto flex w-full max-w-[520px] flex-col gap-3.5 lg:ml-auto lg:mr-0"
+          >
+            {/* 上层外挂精炼技术栈条（仅桌面端呈现，移动端保持克制不重复） */}
+            <motion.div
+              {...panelReveal(0.1)}
+              className="hidden self-end lg:block lg:w-[82%]"
+              style={{ transform: 'translateZ(26px)' }}
+            >
+              <StackPanel />
             </motion.div>
-          </div>
+
+            {/* 中层核心：项目总览主卡（100% 完整露出，零任何元素遮挡） */}
+            <motion.div {...panelReveal(0.16)} className="w-full" style={{ transform: 'translateZ(10px)' }}>
+              <HeroOverviewPanel />
+            </motion.div>
+
+            {/* 下层外挂：最新文章精读提示条（独立居于主卡下方偏左，零压字） */}
+            <motion.div
+              {...panelReveal(0.22)}
+              className="w-full lg:w-[88%]"
+              style={{ transform: 'translateZ(34px)' }}
+            >
+              <ArticleToast />
+            </motion.div>
+          </motion.div>
         </div>
       </div>
 
+      {/* 柔和弧形底部过渡到暖米纸画布 */}
       <svg
-        className="absolute bottom-0 left-0 z-[5] h-[72px] w-full md:h-[160px]"
-        viewBox="0 0 1440 160"
+        className="pointer-events-none absolute bottom-0 left-0 z-[5] h-[56px] w-full md:h-[112px]"
+        viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M0 56 C 360 150, 1080 150, 1440 56 L1440 160 L0 160 Z" fill="#FBFAF8" />
+        <path d="M0 40 C 380 112, 1060 112, 1440 40 L1440 120 L0 120 Z" fill="#FBFAF8" />
       </svg>
     </section>
   );

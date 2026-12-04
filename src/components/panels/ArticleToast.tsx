@@ -1,22 +1,29 @@
-import { Check } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { heroPanels } from '../../content';
 
 export default function ArticleToast() {
   const p = heroPanels.toast;
   return (
-    <div className="glass rounded-panel flex items-center gap-3 p-5">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-positive-tint">
-        <Check size={18} className="text-positive" />
+    <a
+      href={p.link.href}
+      className="glass group flex items-center gap-3 rounded-panel px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90"
+    >
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-iris-tint text-iris">
+        <BookOpen size={16} />
       </span>
-      <div className="min-w-0">
-        <p className="m-0 text-[14px] font-semibold leading-tight text-ink">{p.title}</p>
-        <p className="m-0 mt-1 truncate text-[12.5px] leading-snug text-muted" title={p.text}>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="text-[12px] font-semibold text-ink">{p.title}</span>
+          <span className="font-mono text-[11px] text-muted tnum">{p.date}</span>
+        </div>
+        <p className="m-0 mt-0.5 truncate text-[13px] text-ink-soft transition-colors group-hover:text-ink" title={p.text}>
           {p.text}
         </p>
       </div>
-      <a href={p.link.href} className="ml-auto shrink-0 text-[13px] font-semibold text-iris hover:underline">
+      <span className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-semibold text-iris">
         {p.link.label}
-      </a>
-    </div>
+        <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+      </span>
+    </a>
   );
 }

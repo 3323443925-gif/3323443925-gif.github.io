@@ -1,5 +1,5 @@
-// 生成式 SVG 封面：移植旧站 WorkCover 的种子逻辑与 4 种变体，
-// 配色改为模板 pastel（cream 底 + apricot/lilac/glacier/butter/seafoam；dark 变体 Ink 底 pastel 线）。
+// 生成式 SVG 封面：4 种剪辑/声波/镜头/分镜几何母题，暖杏与深墨蓝交替，
+// 移除了左下角重复播放图标，避免与外层播放钮冲突。
 
 const PASTELS = ['#FF9E7A', '#B39DFF', '#8FD3FF', '#FFE08A', '#9EECD0'];
 const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
@@ -9,7 +9,7 @@ export default function WorkCover({ index }: { index: number }) {
   const dark = index % 3 === 0;
   const bg = dark ? '#0E1525' : '#FFF1E4';
   const fg = dark ? '#FBFAF8' : '#0E1525';
-  const muted = dark ? '#5C6577' : '#C2B69C';
+  const muted = dark ? '#5C6577' : '#BAAC92';
   const accent = PASTELS[index % PASTELS.length];
   const variant = index % 4;
 
@@ -58,7 +58,14 @@ export default function WorkCover({ index }: { index: number }) {
   const arcRadii = [36, 58, 80, 102, 124];
 
   return (
-    <svg className="block h-full w-full" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <svg
+      className="block h-full w-full"
+      viewBox="0 0 400 500"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      focusable="false"
+    >
       <rect width="400" height="500" fill={bg} />
 
       <path
@@ -66,7 +73,7 @@ export default function WorkCover({ index }: { index: number }) {
         fill="none"
         stroke={muted}
         strokeWidth="1"
-        opacity="0.6"
+        opacity="0.55"
       />
 
       <g fontFamily={MONO} fontSize="11" letterSpacing="1.6">
@@ -97,10 +104,11 @@ export default function WorkCover({ index }: { index: number }) {
                   y={track.y}
                   width={clip.width}
                   height="10"
+                  rx="2"
                   fill={clip.hot ? accent : fg}
                   opacity={clip.hot ? 0.9 : 0.14}
                   stroke={clip.hot ? accent : muted}
-                  strokeOpacity={clip.hot ? 0.9 : 0.35}
+                  strokeOpacity={clip.hot ? 0.9 : 0.32}
                 />
               ))}
             </g>
@@ -112,16 +120,17 @@ export default function WorkCover({ index }: { index: number }) {
 
       {variant === 1 && (
         <g>
-          <line x1="24" y1="320" x2="376" y2="320" stroke={muted} strokeOpacity="0.5" />
+          <line x1="24" y1="320" x2="376" y2="320" stroke={muted} strokeOpacity="0.45" />
           {bars.map((bar, bi) => (
             <rect
               key={bi}
               x={bar.x}
               y={320 - bar.h / 2}
               width="6"
+              rx="3"
               height={bar.h}
               fill={bar.hot ? accent : fg}
-              opacity={bar.hot ? 0.95 : 0.5}
+              opacity={bar.hot ? 0.95 : 0.48}
             />
           ))}
         </g>
@@ -142,12 +151,12 @@ export default function WorkCover({ index }: { index: number }) {
               strokeDasharray={r === 102 ? '3 7' : undefined}
             />
           ))}
-          <line x1="282" y1="168" x2="282" y2="444" stroke={muted} strokeOpacity="0.45" />
-          <line x1="144" y1="306" x2="420" y2="306" stroke={muted} strokeOpacity="0.45" />
+          <line x1="282" y1="168" x2="282" y2="444" stroke={muted} strokeOpacity="0.4" />
+          <line x1="144" y1="306" x2="420" y2="306" stroke={muted} strokeOpacity="0.4" />
           <circle cx="282" cy="306" r="4" fill={accent} />
-          <rect x="34" y="246" width="72" height="120" fill="none" stroke={muted} strokeOpacity="0.5" />
-          <rect x="46" y="258" width="48" height="8" fill={fg} opacity="0.5" />
-          <rect x="46" y="274" width="34" height="8" fill={fg} opacity="0.3" />
+          <rect x="34" y="246" width="72" height="120" rx="4" fill="none" stroke={muted} strokeOpacity="0.45" />
+          <rect x="46" y="258" width="48" height="8" rx="2" fill={fg} opacity="0.48" />
+          <rect x="46" y="274" width="34" height="8" rx="2" fill={fg} opacity="0.28" />
         </g>
       )}
 
@@ -160,32 +169,38 @@ export default function WorkCover({ index }: { index: number }) {
               y={cell.y}
               width="36"
               height="22"
+              rx="3"
               fill={cell.hot ? accent : cell.filled ? fg : 'none'}
-              opacity={cell.hot ? 0.9 : cell.filled ? 0.75 : 1}
+              opacity={cell.hot ? 0.9 : cell.filled ? 0.72 : 1}
               stroke={cell.hot ? accent : muted}
-              strokeOpacity={cell.hot ? 0.9 : 0.5}
+              strokeOpacity={cell.hot ? 0.9 : 0.45}
             />
           ))}
-          <line x1="24" y1="392" x2="376" y2="218" stroke={accent} strokeWidth="1.5" strokeDasharray="3 7" opacity="0.75" />
+          <line
+            x1="24"
+            y1="392"
+            x2="376"
+            y2="218"
+            stroke={accent}
+            strokeWidth="1.5"
+            strokeDasharray="3 7"
+            opacity="0.75"
+          />
         </g>
       )}
 
-      <g fill={fg} opacity="0.15">
+      <g fill={fg} opacity="0.14">
         {dots.map((dot, di) => (
           <circle key={di} cx={dot.x} cy={dot.y} r={dot.r} />
         ))}
       </g>
 
-      <line x1="24" y1="420" x2="376" y2="420" stroke={muted} strokeOpacity="0.55" />
+      <line x1="24" y1="424" x2="376" y2="424" stroke={muted} strokeOpacity="0.45" />
 
-      <rect x="24" y="438" width="24" height="24" fill={accent} />
-      <path d="M33 444l10 6-10 6z" fill={bg} />
-
-      <text x="58" y="455" fontFamily={MONO} fontSize="10" letterSpacing="2.2" fill={fg}>
+      {/* 极简色标点，把播放按钮留给外层清晰唯一的圆形交互钮 */}
+      <circle cx="32" cy="454" r="5" fill={accent} />
+      <text x="48" y="458" fontFamily={MONO} fontSize="10.5" letterSpacing="2" fill={fg} opacity="0.85">
         SCRIPT / EDIT
-      </text>
-      <text x="376" y="455" textAnchor="end" fontFamily={MONO} fontSize="10" letterSpacing="2.2" fill={muted}>
-        EDIT / {pad}
       </text>
     </svg>
   );
