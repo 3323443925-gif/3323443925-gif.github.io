@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import Header from './sections/Header';
 import Hero from './sections/Hero';
@@ -11,11 +11,13 @@ import Writing from './sections/Writing';
 import About from './sections/About';
 import FinalCta from './sections/FinalCta';
 import Footer from './sections/Footer';
-import ProjectDetail from './sections/ProjectDetail';
-import ArticleDetail from './sections/ArticleDetail';
-import VideoDialog from './components/VideoDialog';
 import { articles, projects } from './content';
 import type { VideoItem } from './content';
+
+// 非首屏详情页与视频播放器采用动态拆包按需加载，进一步降低首页首屏 JS 体积
+const ProjectDetail = lazy(() => import('./sections/ProjectDetail'));
+const ArticleDetail = lazy(() => import('./sections/ArticleDetail'));
+const VideoDialog = lazy(() => import('./components/VideoDialog'));
 
 type Route =
   | { kind: 'home' }
@@ -37,7 +39,6 @@ function parseRoute(): Route {
 
 function scrollToHash(hash: string) {
   if (!hash || hash === '#') return;
-  // 双帧等待新路由 DOM 挂载完成后再定位，避免跨页锚点滚偏
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       const target = document.querySelector(hash);
@@ -79,7 +80,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // GitHub Pages 深度链接：404.html 会把原路径放进 ?r=
     const redirected = new URLSearchParams(window.location.search).get('r');
     if (redirected) {
       window.history.replaceState(null, '', redirected);
@@ -154,11 +154,15 @@ export default function App() {
       <Header routeKind={route.kind} />
       {project ? (
         <main>
-          <ProjectDetail project={project} />
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <ProjectDetail project={project} />
+          </Suspense>
         </main>
       ) : article ? (
         <main>
-          <ArticleDetail article={article} />
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <ArticleDetail article={article} />
+          </Suspense>
         </main>
       ) : (
         <main>
@@ -174,12 +178,16 @@ export default function App() {
         </main>
       )}
       <Footer />
-      <VideoDialog
-        items={videoState.items}
-        activeIndex={videoState.index}
-        onChangeIndex={(index) => setVideoState((prev) => ({ ...prev, index }))}
-        onClose={closeVideo}
-      />
+      {videoState.items.length > 0 && (
+        <Suspense fallback={null}>
+          <VideoDialog
+            items={videoState.items}
+            activeIndex={videoState.index}
+            onChangeIndex={(index) => setVideoState((prev) => ({ ...prev, index }))}
+            onClose={closeVideo}
+          />
+        </Suspense>
+      )}
     </MotionConfig>
   );
 }

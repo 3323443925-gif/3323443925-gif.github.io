@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Maximize2, Play } from 'lucide-react';
+import { acquireVideoSlot } from '../lib/videoLoadQueue';
 import type { Work } from '../content';
 
 const ENTRANCE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -22,18 +23,60 @@ interface WorkVideoCardProps {
 
 export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: WorkVideoCardProps) {
   const reduced = useReducedMotion();
+  const cardRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
+  const releaseSlotRef = useRef<(() => void) | null>(null);
   const targetTimeRef = useRef<number>(work.posterTime ?? 0.5);
 
+  const [inView, setInView] = useState(false);
+  const [allowLoad, setAllowLoad] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [durationLabel, setDurationLabel] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   const pad = String(index + 1).padStart(2, '0');
   const defaultFrameTime = work.posterTime ?? 0.5;
-  // 直接展示视频本身（无静态图片封面遮挡），#t=0.5 避开片头常见黑帧并兼容 iOS/Android/桌面端首帧渲染
+  // 仅拉取首帧 metadata，未点开绝不完整下载；#t=0.5 跳过片头黑场
   const mediaSrc = `${work.src}#t=${defaultFrameTime}`;
+
+  // 1. 视口懒加载：未滚动到作品区前，不发起任何视频网络请求（0 KB 额外开销）
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '180px 0px', threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // 2. 并发限流队列：进入视口后排队获取槽位（最多 2 路并行抽帧，3.5s 超时自动放行）
+  useEffect(() => {
+    if (!inView) return;
+    let fallbackTimer: number | null = null;
+    const cancel = acquireVideoSlot((release) => {
+      releaseSlotRef.current = release;
+      setAllowLoad(true);
+      fallbackTimer = window.setTimeout(() => {
+        release();
+        releaseSlotRef.current = null;
+      }, 3500);
+    });
+
+    return () => {
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      cancel();
+      releaseSlotRef.current = null;
+    };
+  }, [inView]);
 
   useEffect(() => {
     return () => {
@@ -42,6 +85,13 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
       }
     };
   }, []);
+
+  const releaseSlot = () => {
+    if (releaseSlotRef.current) {
+      releaseSlotRef.current();
+      releaseSlotRef.current = null;
+    }
+  };
 
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
@@ -69,8 +119,16 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
     }
   };
 
+  const handleFrameReady = () => {
+    const video = videoRef.current;
+    if (video && video.videoWidth > 0) {
+      setFrameReady(true);
+      releaseSlot();
+    }
+  };
+
   const startHoverPreview = () => {
-    if (reduced || failed) return;
+    if (reduced || failed || !allowLoad) return;
     if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     hoverTimerRef.current = window.setTimeout(() => {
@@ -81,7 +139,7 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
       if (playPromise) {
         playPromise.then(() => setPreviewing(true)).catch(() => setPreviewing(false));
       }
-    }, 150);
+    }, 220);
   };
 
   const stopHoverPreview = () => {
@@ -106,6 +164,7 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
 
   return (
     <motion.article
+      ref={cardRef}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
@@ -123,26 +182,39 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
         aria-label={`播放${work.title}`}
         className="group relative block w-full cursor-pointer overflow-hidden rounded-[16px] border border-line bg-[#111726] text-left shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
       >
-        {/* 竖屏短视频原生 9:16 展示框，直接渲染视频无任何封面图片遮挡 */}
+        {/* 竖屏 9:16 视频展示框：无静态封面遮挡，按视口+限流队列仅加载首帧，不点开不拉全片 */}
         <span className="relative block aspect-[9/16] w-full overflow-hidden bg-[#111726]">
-          <video
-            ref={videoRef}
-            src={mediaSrc}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            disablePictureInPicture
-            aria-hidden="true"
-            onLoadedMetadata={handleLoadedMetadata}
-            onError={() => {
-              setFailed(true);
-              setPreviewing(false);
-            }}
-            className="pointer-events-none block h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-          />
+          {/* 加载首帧前的极轻动态微光占位 */}
+          {!frameReady && !failed && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#161E31] via-[#111726] to-[#1A2338]"
+            />
+          )}
 
-          {/* 极轻上下边缘暗角，仅保证角落胶囊与播放钮清晰，不遮挡视频主体 */}
+          {allowLoad && (
+            <video
+              ref={videoRef}
+              src={mediaSrc}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              disablePictureInPicture
+              aria-hidden="true"
+              onLoadedMetadata={handleLoadedMetadata}
+              onLoadedData={handleFrameReady}
+              onSeeked={handleFrameReady}
+              onError={() => {
+                setFailed(true);
+                setPreviewing(false);
+                releaseSlot();
+              }}
+              className="pointer-events-none block h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          )}
+
+          {/* 极轻上下边缘暗角，仅保证角落胶囊与播放钮清晰 */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[rgba(10,14,26,0.48)] to-transparent"
@@ -168,7 +240,7 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
             >
               {previewing ? (
                 <>
-                  <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-positive" />
+                  <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-[#00AEEC]" />
                   预览中
                 </>
               ) : (
@@ -182,8 +254,8 @@ export default function WorkVideoCard({ work, index, onMetaDetected, onOpen }: W
             aria-hidden="true"
             className={`absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full border shadow-card backdrop-blur-md transition-all duration-200 group-hover:scale-105 ${
               previewing
-                ? 'border-white/25 bg-[rgba(14,21,37,0.72)] text-white group-hover:border-iris group-hover:bg-iris'
-                : 'border-white/90 bg-white/95 text-ink group-hover:border-ink group-hover:bg-ink group-hover:text-white'
+                ? 'border-[#00AEEC]/60 bg-[#00AEEC] text-white'
+                : 'border-white/90 bg-white/95 text-ink group-hover:border-[#00AEEC] group-hover:bg-[#00AEEC] group-hover:text-white'
             }`}
           >
             {previewing ? <Maximize2 size={13} /> : <Play size={13} className="ml-0.5 fill-current" />}
